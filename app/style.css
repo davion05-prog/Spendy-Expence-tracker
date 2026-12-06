@@ -722,7 +722,6 @@ body {
   color: #5e3974;
 }
 .top-signin,
-.authlink,
 .switch a {
   color: var(--green);
   font-weight: 700;

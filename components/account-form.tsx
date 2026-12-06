@@ -11,8 +11,7 @@ export default function AccountForm({
   mode: "sign-in" | "create-account";
 }) {
   const create = mode === "create-account";
-  const [link, setLink] = useState(false),
-    [visible, setVisible] = useState(false),
+  const [visible, setVisible] = useState(false),
     [busy, setBusy] = useState(false),
     [message, setMessage] = useState("");
   useEffect(() => {
@@ -34,18 +33,6 @@ export default function AccountForm({
     try {
       if (!db)
         throw Error("Account access is unavailable in this environment.");
-      if (link) {
-        const { error } = await db.auth.signInWithOtp({
-          email,
-          options: {
-            shouldCreateUser: false,
-            emailRedirectTo: location.origin,
-          },
-        });
-        if (error) throw error;
-        setMessage("Check your email for your sign-in link.");
-        return;
-      }
       const { data, error } = create
         ? await db.auth.signUp({
             email,
@@ -100,44 +87,38 @@ export default function AccountForm({
                 placeholder="you@example.com"
               />
             </label>
-            {!link && (
-              <>
-                <label>
-                  Password
-                  <span className="passwordbox">
-                    <input
-                      name="password"
-                      type={visible ? "text" : "password"}
-                      autoComplete={
-                        create ? "new-password" : "current-password"
-                      }
-                      minLength={create ? 8 : undefined}
-                      required
-                      placeholder={
-                        create ? "At least 8 characters" : "Your password"
-                      }
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setVisible(!visible)}
-                      aria-label={visible ? "Hide password" : "Show password"}
-                    >
-                      {visible ? <EyeOff size={17} /> : <Eye size={17} />}
-                    </button>
-                  </span>
-                </label>
-                {create && (
-                  <label>
-                    Confirm password
-                    <input
-                      name="confirm"
-                      type={visible ? "text" : "password"}
-                      autoComplete="new-password"
-                      required
-                    />
-                  </label>
-                )}
-              </>
+            <label>
+              Password
+              <span className="passwordbox">
+                <input
+                  name="password"
+                  type={visible ? "text" : "password"}
+                  autoComplete={create ? "new-password" : "current-password"}
+                  minLength={create ? 8 : undefined}
+                  required
+                  placeholder={
+                    create ? "At least 8 characters" : "Your password"
+                  }
+                />
+                <button
+                  type="button"
+                  onClick={() => setVisible(!visible)}
+                  aria-label={visible ? "Hide password" : "Show password"}
+                >
+                  {visible ? <EyeOff size={17} /> : <Eye size={17} />}
+                </button>
+              </span>
+            </label>
+            {create && (
+              <label>
+                Confirm password
+                <input
+                  name="confirm"
+                  type={visible ? "text" : "password"}
+                  autoComplete="new-password"
+                  required
+                />
+              </label>
             )}
             {message && (
               <p role="status" className="notice">
@@ -145,28 +126,10 @@ export default function AccountForm({
               </p>
             )}
             <Button disabled={busy}>
-              {busy
-                ? "Please wait…"
-                : create
-                  ? "Create account"
-                  : link
-                    ? "Email sign-in link"
-                    : "Sign in"}
+              {busy ? "Please wait…" : create ? "Create account" : "Sign in"}
               <ArrowRight size={16} />
             </Button>
           </form>
-          {!create && (
-            <button
-              className="authlink"
-              disabled={busy}
-              onClick={() => {
-                setLink(!link);
-                setMessage("");
-              }}
-            >
-              {link ? "Use a password" : "Use an email sign-in link"}
-            </button>
-          )}
           <p className="switch">
             {create ? "Already have an account?" : "New to Spendy?"}{" "}
             <Link href={create ? "/sign-in" : "/create-account"}>
