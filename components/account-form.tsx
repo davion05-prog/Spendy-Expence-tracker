@@ -1,7 +1,7 @@
 "use client";
 import { useState, useEffect, FormEvent } from "react";
 import Link from "next/link";
-import { ArrowLeft, ArrowRight, Layers, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, Eye, EyeOff } from "lucide-react";
 import { db } from "../app/data";
 import { Button } from "./ui/button";
 
@@ -80,7 +80,7 @@ export default function AccountForm({
         </div>
         <section className="authbody">
           <Link className="authbrand" href="/">
-            <Layers size={24} />
+            <img src="/icon.svg" width={28} height={28} alt="" />
             Spendy.
           </Link>
           <h1>{create ? "Create an account" : "Welcome back"}</h1>

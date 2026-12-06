@@ -29,7 +29,6 @@ import {
   LogOut,
   Pencil,
   Trash2,
-  Layers,
   BriefcaseBusiness,
   PanelLeft,
 } from "lucide-react";
@@ -320,7 +319,7 @@ export default function Page() {
       <aside className={drawer ? "shown" : ""}>
         <div className="brand">
           <span>
-            <Layers size={25} strokeWidth={2.5} />
+            <img src="/icon.svg" width={37} height={37} alt="" />
           </span>
           Spendy<span className="branddot">.</span>
         </div>
