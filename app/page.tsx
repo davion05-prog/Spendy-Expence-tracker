@@ -93,7 +93,7 @@ export default function Page() {
     [query, setQuery] = useState(""),
     [report, setReport] = useState("Monthly"),
     [notice, setNotice] = useState(""),
-    [modal, setModal] = useState<Table | "auth" | null>(null),
+    [modal, setModal] = useState<Table | null>(null),
     [edit, setEdit] = useState<Entry | null>(null),
     [busy, setBusy] = useState(false),
     [kind, setKind] = useState<Entry["kind"]>("expense");
@@ -203,29 +203,6 @@ export default function Page() {
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    if (modal === "auth") {
-      if (!db) {
-        setNotice(
-          "Account sign-in needs a connected Supabase project. You can explore the demo now.",
-        );
-        return;
-      }
-      setBusy(true);
-      try {
-        const res = await db.auth.signInWithOtp({
-          email: String(f.get("email")),
-          options: { emailRedirectTo: location.origin },
-        });
-        if (res.error) throw res.error;
-        setModal(null);
-        setNotice("Check your email for your Spendy sign-in link.");
-      } catch (e) {
-        setNotice((e as Error).message);
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
     if (!modal) return;
     const category = String(f.get("category") || "Other"),
       day = String(f.get("day") || today()),
@@ -378,7 +355,7 @@ export default function Page() {
                 if (res?.error) setNotice(res.error.message);
               } else {
                 setNotice("");
-                setModal("auth");
+                location.assign("/sign-in");
               }
             }}
           >
@@ -408,6 +385,11 @@ export default function Page() {
           <span className="headercurrency">
             <i /> KES <span>· Kenyan Shilling</span>
           </span>
+          {!user && (
+            <a className="top-signin" href="/sign-in">
+              Sign in
+            </a>
+          )}
         </header>
         <div className="content">
           <div className="titlebar">
@@ -625,125 +607,97 @@ export default function Page() {
       </main>
       <dialog ref={dialog} onCancel={() => setModal(null)}>
         <div className="panelhead">
-          <h2>
-            {modal === "auth"
-              ? "Sign in to Spendy"
-              : modal
-                ? (edit ? "Edit " : "Add ") + nouns[modal]
-                : ""}
-          </h2>
+          <h2>{modal ? (edit ? "Edit " : "Add ") + nouns[modal] : ""}</h2>
           <button aria-label="Close" onClick={() => setModal(null)}>
             <X size={19} />
           </button>
         </div>
         {modal && (
           <form key={modal + (edit?.id || "new")} onSubmit={submit}>
-            {modal === "auth" ? (
-              <>
-                <p>
-                  Receive a secure sign-in link by email to access your private
-                  ledger.
-                </p>
-                <label>
-                  Email
-                  <input
-                    type="email"
-                    name="email"
-                    required
-                    autoComplete="email"
-                  />
-                </label>
-              </>
+            {modal === "transactions" && (
+              <label>
+                Type
+                <select
+                  value={kind}
+                  onChange={(e) => setKind(e.target.value as Entry["kind"])}
+                >
+                  <option value="expense">Expense</option>
+                  <option value="income">Income</option>
+                </select>
+              </label>
+            )}
+            {modal !== "budgets" && (
+              <label>
+                Name
+                <input
+                  name="name"
+                  required
+                  maxLength={120}
+                  defaultValue={edit?.name}
+                />
+              </label>
+            )}
+            {modal !== "savings_goals" && (
+              <label>
+                Category
+                <select
+                  key={kind}
+                  name="category"
+                  defaultValue={
+                    edit?.category ||
+                    (kind === "income" ? "Salary" : categories[0])
+                  }
+                >
+                  {categories.map((c) => (
+                    <option key={c}>{c}</option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label>
+              {modal === "savings_goals"
+                ? "Target"
+                : modal === "budgets"
+                  ? "Monthly limit"
+                  : "Amount"}{" "}
+              (KES)
+              <input
+                name="amount"
+                type="number"
+                min=".01"
+                max="9999999999999"
+                step=".01"
+                required
+                defaultValue={edit?.amount}
+              />
+            </label>
+            {modal === "savings_goals" ? (
+              <label>
+                Saved so far (KES)
+                <input
+                  name="saved"
+                  type="number"
+                  min="0"
+                  step=".01"
+                  required
+                  defaultValue={edit?.saved || 0}
+                />
+              </label>
             ) : (
-              <>
-                {modal === "transactions" && (
-                  <label>
-                    Type
-                    <select
-                      value={kind}
-                      onChange={(e) => setKind(e.target.value as Entry["kind"])}
-                    >
-                      <option value="expense">Expense</option>
-                      <option value="income">Income</option>
-                    </select>
-                  </label>
-                )}
-                {modal !== "budgets" && (
-                  <label>
-                    Name
-                    <input
-                      name="name"
-                      required
-                      maxLength={120}
-                      defaultValue={edit?.name}
-                    />
-                  </label>
-                )}
-                {modal !== "savings_goals" && (
-                  <label>
-                    Category
-                    <select
-                      key={kind}
-                      name="category"
-                      defaultValue={
-                        edit?.category ||
-                        (kind === "income" ? "Salary" : categories[0])
-                      }
-                    >
-                      {categories.map((c) => (
-                        <option key={c}>{c}</option>
-                      ))}
-                    </select>
-                  </label>
-                )}
+              modal !== "budgets" && (
                 <label>
-                  {modal === "savings_goals"
-                    ? "Target"
-                    : modal === "budgets"
-                      ? "Monthly limit"
-                      : "Amount"}{" "}
-                  (KES)
+                  {modal === "recurring" ? "Next due date" : "Date"}
                   <input
-                    name="amount"
-                    type="number"
-                    min=".01"
-                    max="9999999999999"
-                    step=".01"
+                    type="date"
+                    name="day"
                     required
-                    defaultValue={edit?.amount}
+                    defaultValue={
+                      edit?.day ||
+                      (month === today().slice(0, 7) ? today() : month + "-01")
+                    }
                   />
                 </label>
-                {modal === "savings_goals" ? (
-                  <label>
-                    Saved so far (KES)
-                    <input
-                      name="saved"
-                      type="number"
-                      min="0"
-                      step=".01"
-                      required
-                      defaultValue={edit?.saved || 0}
-                    />
-                  </label>
-                ) : (
-                  modal !== "budgets" && (
-                    <label>
-                      {modal === "recurring" ? "Next due date" : "Date"}
-                      <input
-                        type="date"
-                        name="day"
-                        required
-                        defaultValue={
-                          edit?.day ||
-                          (month === today().slice(0, 7)
-                            ? today()
-                            : month + "-01")
-                        }
-                      />
-                    </label>
-                  )
-                )}
-              </>
+              )
             )}
             {notice && (
               <p role="status" className="notice">
@@ -751,7 +705,7 @@ export default function Page() {
               </p>
             )}
             <div className="formfoot">
-              {edit && modal !== "auth" && (
+              {edit && (
                 <button
                   type="button"
                   aria-label="Delete record"
@@ -765,11 +719,7 @@ export default function Page() {
                 </button>
               )}
               <Button disabled={busy}>
-                {busy
-                  ? "Saving…"
-                  : modal === "auth"
-                    ? "Email sign-in link"
-                    : "Save " + nouns[modal]}
+                {busy ? "Saving…" : "Save " + nouns[modal]}
               </Button>
             </div>
           </form>

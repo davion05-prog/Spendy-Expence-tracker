@@ -72,7 +72,7 @@ export function Charts({
             Income
           </span>
           <span>
-            <i style={{ background: "#a9c7aa" }} />
+            <i style={{ background: "#f09371" }} />
             Expenses
           </span>
         </div>
@@ -106,13 +106,13 @@ export function Charts({
               />
               <Bar
                 dataKey="Income"
-                fill="#32765c"
+                fill="#7354b7"
                 radius={[4, 4, 0, 0]}
                 maxBarSize={23}
               />
               <Bar
                 dataKey="Expenses"
-                fill="#a9c7aa"
+                fill="#f09371"
                 radius={[4, 4, 0, 0]}
                 maxBarSize={23}
               />

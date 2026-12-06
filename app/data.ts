@@ -32,12 +32,12 @@ export const categories = [
   "Other",
 ];
 export const colors = [
-  "#32765c",
-  "#a8c77b",
-  "#e8b56f",
-  "#83a6b8",
-  "#b5a2bc",
-  "#c7ac85",
+  "#7354b7",
+  "#ec9171",
+  "#e3ad39",
+  "#2b979b",
+  "#c45b8c",
+  "#658ad7",
 ];
 export const today = () =>
   new Intl.DateTimeFormat("en-CA", {
